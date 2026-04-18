@@ -71,19 +71,6 @@ A comprehensive, feature-rich **Student Management System** built with Django th
 | **Email** | Gmail SMTP |
 | **Deployment** | Ready for Heroku, PythonAnywhere, Render |
 
-## 📸 Screenshots
-
-### Dashboard View
-![Dashboard](https://via.placeholder.com/800x400?text=Dashboard+View)
-
-### Student List with Filters
-![Student List](https://via.placeholder.com/800x400?text=Student+List)
-
-### Analytics Dashboard
-![Analytics](https://via.placeholder.com/800x400?text=Analytics)
-
-> *Note: Add your actual screenshots here*
-
 ## 🚀 Quick Start
 
 ### Prerequisites
@@ -95,5 +82,5 @@ A comprehensive, feature-rich **Student Management System** built with Django th
 
 1. **Clone the repository**
 ```bash
-git clone https://github.com/Vaishnavi03084/student-management-system.git
-cd student-management-system
+git clone https://github.com/Vaishnavi03084/student_mgmt.git
+cd student_mgmt
