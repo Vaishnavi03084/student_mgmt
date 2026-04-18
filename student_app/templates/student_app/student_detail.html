@@ -1,0 +1,46 @@
+{% extends "student_app/base.html" %}
+
+{% block title %}{{ student.get_full_name }} - Details{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">Student Details: {{ student.get_full_name }}</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Student ID:</strong> {{ student.student_id }}</p>
+                        <p><strong>First Name:</strong> {{ student.first_name }}</p>
+                        <p><strong>Last Name:</strong> {{ student.last_name }}</p>
+                        <p><strong>Email:</strong> {{ student.email }}</p>
+                        <p><strong>Date of Birth:</strong> {{ student.date_of_birth }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Year:</strong> {{ student.get_year_display }}</p>
+                        <p><strong>Department:</strong> {{ student.get_department_display }}</p>
+                        <p><strong>GPA:</strong> 
+                            <span class="badge {% if student.gpa >= 3.5 %}bg-success{% elif student.gpa >= 2.5 %}bg-warning{% else %}bg-danger{% endif %}">
+                                {{ student.gpa }}
+                            </span>
+                        </p>
+                        <p><strong>Enrollment Date:</strong> {{ student.enrollment_date }}</p>
+                        <p><strong>Status:</strong> 
+                            <span class="badge {% if student.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                                {{ student.is_active|yesno:"Active,Inactive" }}
+                            </span>
+                        </p>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <a href="{% url 'student_list' %}" class="btn btn-secondary">← Back to List</a>
+                    <a href="{% url 'student_update' student.pk %}" class="btn btn-warning">Edit</a>
+                    <a href="{% url 'student_delete' student.pk %}" class="btn btn-danger">Delete</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

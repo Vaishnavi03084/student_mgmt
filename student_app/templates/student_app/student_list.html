@@ -1,0 +1,142 @@
+<!-- student_app/templates/student_app/student_list.html -->
+{% extends "student_app/base.html" %}
+
+{% block title %}Students - Student Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Student Management</h2>
+    <a href="{% url 'student_create' %}" class="btn btn-success">Add New Student</a>
+</div>
+
+<!-- Session and Cookie Info -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="card-title">Session Information</h6>
+                <p class="session-info mb-1">Login Count: {{ login_count }}</p>
+                <p class="session-info mb-1">User Role: {{ user_role }}</p>
+                <p class="session-info">Last Login: {{ last_login_cookie }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0">Filters & Sorting</h5>
+    </div>
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label for="department" class="form-label">Department</label>
+                <select name="department" id="department" class="form-select">
+                    <option value="">All Departments</option>
+                    {% for dept_code, dept_name in departments %}
+                        <option value="{{ dept_code }}" {% if current_filters.department == dept_code %}selected{% endif %}>
+                            {{ dept_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="col-md-3">
+                <label for="year" class="form-label">Year</label>
+                <select name="year" id="year" class="form-select">
+                    <option value="">All Years</option>
+                    {% for year_code, year_name in years %}
+                        <option value="{{ year_code }}" {% if current_filters.year == year_code|stringformat:"i" %}selected{% endif %}>
+                            {{ year_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="col-md-3">
+                <label for="search" class="form-label">Search</label>
+                <input type="text" name="search" id="search" class="form-control" 
+                       placeholder="Search students..." value="{{ current_filters.search }}">
+            </div>
+            
+            <div class="col-md-3">
+                <label for="sort" class="form-label">Sort By</label>
+                <select name="sort" id="sort" class="form-select">
+                    <option value="student_id" {% if current_filters.sort == 'student_id' %}selected{% endif %}>Student ID</option>
+                    <option value="first_name" {% if current_filters.sort == 'first_name' %}selected{% endif %}>First Name</option>
+                    <option value="last_name" {% if current_filters.sort == 'last_name' %}selected{% endif %}>Last Name</option>
+                    <option value="gpa" {% if current_filters.sort == 'gpa' %}selected{% endif %}>GPA (High to Low)</option>
+                    <option value="-gpa" {% if current_filters.sort == '-gpa' %}selected{% endif %}>GPA (Low to High)</option>
+                    <option value="department" {% if current_filters.sort == 'department' %}selected{% endif %}>Department</option>
+                </select>
+            </div>
+            
+            <div class="col-12">
+                <button type="submit" class="btn btn-primary">Apply Filters</button>
+                <a href="{% url 'student_list' %}" class="btn btn-secondary">Clear Filters</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Students Table -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0">Student Records ({{ students.count }})</h5>
+    </div>
+    <div class="card-body">
+        {% if students %}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead>
+                    <tr>
+                        <th>Student ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Department</th>
+                        <th>Year</th>
+                        <th>GPA</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in students %}
+                    <tr>
+                        <td>{{ student.student_id }}</td>
+                        <td>{{ student.get_full_name }}</td>
+                        <td>{{ student.email }}</td>
+                        <td>{{ student.get_department_display }}</td>
+                        <td>{{ student.get_year_display }}</td>
+                        <td>
+                            <span class="badge {% if student.gpa >= 3.5 %}bg-success{% elif student.gpa >= 2.5 %}bg-warning{% else %}bg-danger{% endif %}">
+                                {{ student.gpa }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge {% if student.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                                {{ student.is_active|yesno:"Active,Inactive" }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'student_detail' student.pk %}" class="btn btn-info">View</a>
+                                <a href="{% url 'student_update' student.pk %}" class="btn btn-warning">Edit</a>
+                                <a href="{% url 'student_delete' student.pk %}" class="btn btn-danger">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-4">
+            <p class="text-muted">No students found matching your criteria.</p>
+            <a href="{% url 'student_list' %}" class="btn btn-primary">Clear Filters</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

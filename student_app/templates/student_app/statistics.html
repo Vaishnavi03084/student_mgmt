@@ -1,0 +1,263 @@
+{% extends "student_app/base.html" %}
+
+{% block title %}Statistics - Student Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Student Statistics & Analytics</h2>
+    <a href="{% url 'dashboard' %}" class="btn btn-outline-primary">Back to Dashboard</a>
+</div>
+
+<!-- Overview Cards -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card text-white bg-primary">
+            <div class="card-body text-center">
+                <h5 class="card-title">Total Students</h5>
+                <h2 class="card-text">{{ total_students }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-success">
+            <div class="card-body text-center">
+                <h5 class="card-title">Average GPA</h5>
+                <h2 class="card-text">{{ average_gpa|floatformat:2 }}</h2>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-info">
+            <div class="card-body text-center">
+                <h5 class="card-title">Departments</h5>
+                <h2 class="card-text">{{ dept_stats|length }}</h2>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Department Statistics -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Students by Department</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Department</th>
+                            <th>Students</th>
+                            <th>Avg GPA</th>
+                            <th>Percentage</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for stat in dept_stats %}
+                        <tr>
+                            <td>{{ stat.department }}</td>
+                            <td>{{ stat.count }}</td>
+                            <td>{{ stat.avg_gpa|floatformat:2 }}</td>
+                            <td>
+                                {% widthratio stat.count total_students 100 as percentage %}
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar" role="progressbar" 
+                                         style="width: {{ percentage }}%;">
+                                        {{ percentage|floatformat:1 }}%
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Year Distribution -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Students by Year</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Year</th>
+                            <th>Students</th>
+                            <th>Percentage</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for stat in year_stats %}
+                        <tr>
+                            <td>Year {{ stat.year }}</td>
+                            <td>{{ stat.count }}</td>
+                            <td>
+                                {% widthratio stat.count total_students 100 as percentage %}
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar bg-success" role="progressbar" 
+                                         style="width: {{ percentage }}%;">
+                                        {{ percentage|floatformat:1 }}%
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- GPA Distribution -->
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">GPA Distribution</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <div class="card text-white bg-success mb-3">
+                            <div class="card-body">
+                                <h6>Excellent (3.5+)</h6>
+                                <h3>{{ gpa_ranges.excellent }}</h3>
+                                {% widthratio gpa_ranges.excellent total_students 100 as percentage %}
+                                <small>{{ percentage|floatformat:1 }}%</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-white bg-info mb-3">
+                            <div class="card-body">
+                                <h6>Good (2.5-3.49)</h6>
+                                <h3>{{ gpa_ranges.good }}</h3>
+                                {% widthratio gpa_ranges.good total_students 100 as percentage %}
+                                <small>{{ percentage|floatformat:1 }}%</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-white bg-warning mb-3">
+                            <div class="card-body">
+                                <h6>Average (2.0-2.49)</h6>
+                                <h3>{{ gpa_ranges.average }}</h3>
+                                {% widthratio gpa_ranges.average total_students 100 as percentage %}
+                                <small>{{ percentage|floatformat:1 }}%</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card text-white bg-danger mb-3">
+                            <div class="card-body">
+                                <h6>Needs Improvement (&lt;2.0)</h6>
+                                <h3>{{ gpa_ranges.poor }}</h3>
+                                {% widthratio gpa_ranges.poor total_students 100 as percentage %}
+                                <small>{{ percentage|floatformat:1 }}%</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Chart Section -->
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Visual Analytics</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6 class="text-center">Department Distribution</h6>
+                                <canvas id="deptChart" width="400" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6 class="text-center">GPA by Department</h6>
+                                <canvas id="gpaChart" width="400" height="200"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Load chart data from API
+fetch("{% url 'chart_data' %}")
+    .then(response => response.json())
+    .then(data => {
+        // Department Distribution Chart
+        const deptCtx = document.getElementById('deptChart').getContext('2d');
+        new Chart(deptCtx, {
+            type: 'bar',
+            data: {
+                labels: data.departments,
+                datasets: [{
+                    label: 'Number of Students',
+                    data: data.student_counts,
+                    backgroundColor: [
+                        '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+
+        // GPA by Department Chart
+        const gpaCtx = document.getElementById('gpaChart').getContext('2d');
+        new Chart(gpaCtx, {
+            type: 'line',
+            data: {
+                labels: data.departments,
+                datasets: [{
+                    label: 'Average GPA',
+                    data: data.average_gpas,
+                    borderColor: '#36A2EB',
+                    backgroundColor: 'rgba(54, 162, 235, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 4.0
+                    }
+                }
+            }
+        });
+    });
+</script>
+{% endblock %}

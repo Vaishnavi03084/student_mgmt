@@ -1,0 +1,222 @@
+{% extends "student_app/base.html" %}
+
+{% block title %}Dashboard - Student Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Dashboard</h2>
+    <div class="btn-group">
+        <a href="{% url 'student_list' %}" class="btn btn-outline-primary">View Students</a>
+        <a href="{% url 'statistics' %}" class="btn btn-outline-info">View Statistics</a>
+    </div>
+</div>
+
+<!-- Session Info -->
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="card-title">Session Information</h6>
+                <p class="session-info mb-1">Login Count: {{ login_count }}</p>
+                <p class="session-info mb-1">User Role: {{ user_role|title }}</p>
+                <p class="session-info">Last Login: {{ last_login_cookie }}</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">Total Students</h5>
+                        <h2 class="card-text">{{ total_students }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-users fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">Active Students</h5>
+                        <h2 class="card-text">{{ active_students }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-user-check fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">Total Courses</h5>
+                        <h2 class="card-text">{{ total_courses }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-book fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h5 class="card-title">Departments</h5>
+                        <h2 class="card-text">{{ dept_stats|length }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-building fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Recent Students</h5>
+            </div>
+            <div class="card-body">
+                {% for student in recent_students %}
+                <div class="d-flex justify-content-between align-items-center border-bottom py-2">
+                    <div>
+                        <strong>{{ student.get_full_name }}</strong>
+                        <br>
+                        <small class="text-muted">{{ student.student_id }} • {{ student.get_department_display }}</small>
+                    </div>
+                    <span class="badge bg-{% if student.year == 1 %}primary{% elif student.year == 2 %}success{% elif student.year == 3 %}warning{% else %}info{% endif %}">
+                        {{ student.get_year_display }}
+                    </span>
+                </div>
+                {% empty %}
+                <p class="text-muted text-center">No students found.</p>
+                {% endfor %}
+                <div class="text-center mt-3">
+                    <a href="{% url 'student_list' %}" class="btn btn-sm btn-outline-primary">View All Students</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Department Distribution</h5>
+            </div>
+            <div class="card-body">
+                {% for stat in dept_stats %}
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between">
+                        <span>{{ stat.department }}</span>
+                        <span class="badge bg-primary">{{ stat.count }}</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        {% widthratio stat.count total_students 100 as percentage %}
+                        <div class="progress-bar" role="progressbar" 
+                             style="width: {{ percentage }}%;">
+                        </div>
+                    </div>
+                    <small class="text-muted">{{ percentage }}%</small>
+                </div>
+                {% empty %}
+                <p class="text-muted text-center">No department data available.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Email System Section -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Email System</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-2">
+                        <a href="{% url 'bulk_email' %}" class="btn btn-outline-warning w-100">
+                            <i class="fas fa-envelope"></i> Bulk Email
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{% url 'test_real_email' %}" class="btn btn-outline-success w-100">
+                            <i class="fas fa-paper-plane"></i> Send Test Email
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{% url 'email_config_check' %}" class="btn btn-outline-info w-100">
+                            <i class="fas fa-cog"></i> Check Config
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{% url 'student_create' %}" class="btn btn-primary w-100">
+                            <i class="fas fa-plus"></i> Add Student
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions Section -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-2">
+                        <a href="{% url 'student_list' %}" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-list"></i> Manage Students
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{% url 'statistics' %}" class="btn btn-outline-info w-100">
+                            <i class="fas fa-chart-bar"></i> View Analytics
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="{% url 'course_management' %}" class="btn btn-outline-secondary w-100">
+                            <i class="fas fa-book"></i> Manage Courses
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-2">
+                        <a href="#" class="btn btn-outline-dark w-100">
+                            <i class="fas fa-cog"></i> System Settings
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Add Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+{% endblock %}

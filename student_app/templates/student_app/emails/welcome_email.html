@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #007bff; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; background: #f9f9f9; }
+        .footer { text-align: center; padding: 20px; font-size: 12px; color: #666; }
+        .student-info { background: white; padding: 15px; border-radius: 5px; margin: 15px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Welcome to {{ university_name }}!</h1>
+        </div>
+        
+        <div class="content">
+            <p>Dear {{ student.first_name }} {{ student.last_name }},</p>
+            
+            <p>Welcome to our university! We're excited to have you as part of our academic community.</p>
+            
+            <div class="student-info">
+                <h3>Your Student Information:</h3>
+                <p><strong>Student ID:</strong> {{ student.student_id }}</p>
+                <p><strong>Department:</strong> {{ student.get_department_display }}</p>
+                <p><strong>Year:</strong> {{ student.get_year_display }}</p>
+                <p><strong>Enrollment Date:</strong> {{ student.enrollment_date }}</p>
+            </div>
+            
+            <p>You can access your student portal using your student ID and the password you created.</p>
+            
+            <p>If you have any questions, please don't hesitate to contact our student services department.</p>
+            
+            <p>Best regards,<br>
+            The {{ university_name }} Team</p>
+        </div>
+        
+        <div class="footer">
+            <p>This is an automated message. Please do not reply to this email.</p>
+        </div>
+    </div>
+</body>
+</html>

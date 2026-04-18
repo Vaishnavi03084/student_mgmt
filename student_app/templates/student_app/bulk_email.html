@@ -1,0 +1,202 @@
+{% extends "student_app/base.html" %}
+
+{% block title %}Bulk Email - Student Management System{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Bulk Email to Students</h2>
+    <a href="{% url 'student_list' %}" class="btn btn-outline-primary">Back to Students</a>
+</div>
+
+<!-- Move the form to wrap everything -->
+<form method="post" id="bulkEmailForm">
+    {% csrf_token %}
+    
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Compose Email</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="subject" class="form-label">Subject</label>
+                        <input type="text" class="form-control" id="subject" name="subject" required 
+                               placeholder="Enter email subject">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="message" class="form-label">Message</label>
+                        <textarea class="form-control" id="message" name="message" rows="6" required 
+                                  placeholder="Enter your message here..."></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary w-100" id="sendButton">
+                        <i class="fas fa-paper-plane"></i> Send Bulk Email to <span id="selectedCountText">0</span> Students
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        Students List 
+                        <span class="badge bg-primary">{{ page_obj.paginator.count }} total</span>
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="selectAll">
+                            <label class="form-check-label" for="selectAll">
+                                <strong>Select All on This Page</strong>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div style="max-height: 400px; overflow-y: auto;" id="studentsList">
+                        {% for student in page_obj %}
+                        <div class="form-check mb-2 border-bottom pb-2">
+                            <input class="form-check-input student-checkbox" type="checkbox" 
+                                   name="selected_students" value="{{ student.id }}" id="student{{ student.id }}">
+                            <label class="form-check-label w-100" for="student{{ student.id }}">
+                                <strong>{{ student.get_full_name }}</strong><br>
+                                <small class="text-muted">{{ student.student_id }} • {{ student.email }}</small>
+                            </label>
+                        </div>
+                        {% empty %}
+                        <p class="text-muted text-center">No students found.</p>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Pagination -->
+                    {% if page_obj.has_other_pages %}
+                    <nav aria-label="Student pagination" class="mt-3">
+                        <ul class="pagination pagination-sm justify-content-center">
+                            {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                            </li>
+                            {% endif %}
+                            
+                            {% for num in page_obj.paginator.page_range %}
+                                {% if page_obj.number == num %}
+                                    <li class="page-item active">
+                                        <span class="page-link">{{ num }}</span>
+                                    </li>
+                                {% else %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                    </li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Select all functionality
+document.getElementById('selectAll').addEventListener('change', function() {
+    const checkboxes = document.querySelectorAll('.student-checkbox');
+    checkboxes.forEach(checkbox => {
+        checkbox.checked = this.checked;
+    });
+    updateSelectedCount();
+});
+
+// Update select all when individual checkboxes change
+document.querySelectorAll('.student-checkbox').forEach(checkbox => {
+    checkbox.addEventListener('change', function() {
+        const allChecked = document.querySelectorAll('.student-checkbox:checked').length === 
+                          document.querySelectorAll('.student-checkbox').length;
+        document.getElementById('selectAll').checked = allChecked;
+        updateSelectedCount();
+    });
+});
+
+// Update selected count
+function updateSelectedCount() {
+    const selectedCount = document.querySelectorAll('.student-checkbox:checked').length;
+    document.getElementById('selectedCountText').textContent = selectedCount;
+    
+    // Update button state
+    const sendButton = document.getElementById('sendButton');
+    if (selectedCount > 0) {
+        sendButton.disabled = false;
+        sendButton.classList.remove('btn-secondary');
+        sendButton.classList.add('btn-primary');
+    } else {
+        sendButton.disabled = true;
+        sendButton.classList.remove('btn-primary');
+        sendButton.classList.add('btn-secondary');
+    }
+}
+
+// Form validation
+document.getElementById('bulkEmailForm').addEventListener('submit', function(e) {
+    const selectedStudents = document.querySelectorAll('.student-checkbox:checked');
+    const subject = document.getElementById('subject').value.trim();
+    const message = document.getElementById('message').value.trim();
+    
+    if (selectedStudents.length === 0) {
+        e.preventDefault();
+        alert('Please select at least one student.');
+        return false;
+    }
+    
+    if (!subject) {
+        e.preventDefault();
+        alert('Please enter a subject.');
+        document.getElementById('subject').focus();
+        return false;
+    }
+    
+    if (!message) {
+        e.preventDefault();
+        alert('Please enter a message.');
+        document.getElementById('message').focus();
+        return false;
+    }
+    
+    // Show loading state
+    const sendButton = document.getElementById('sendButton');
+    const originalText = sendButton.innerHTML;
+    sendButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending Emails...';
+    sendButton.disabled = true;
+    
+    // Re-enable button after 5 seconds if something goes wrong
+    setTimeout(() => {
+        sendButton.innerHTML = originalText;
+        sendButton.disabled = false;
+        updateSelectedCount();
+    }, 5000);
+});
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    updateSelectedCount();
+    
+    // Debug: Log all checkboxes
+    const checkboxes = document.querySelectorAll('.student-checkbox');
+    console.log('Found', checkboxes.length, 'student checkboxes');
+    checkboxes.forEach((cb, index) => {
+        console.log('Checkbox', index, ':', cb.name, '=', cb.value);
+    });
+});
+</script>
+{% endblock %}

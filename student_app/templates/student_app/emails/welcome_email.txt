@@ -1,0 +1,21 @@
+Welcome to {{ university_name }}!
+
+Dear {{ student.first_name }} {{ student.last_name }},
+
+Welcome to our university! We're excited to have you as part of our academic community.
+
+Your Student Information:
+- Student ID: {{ student.student_id }}
+- Department: {{ student.get_department_display }}
+- Year: {{ student.get_year_display }}
+- Enrollment Date: {{ student.enrollment_date }}
+
+You can access your student portal using your student ID and the password you created.
+
+If you have any questions, please don't hesitate to contact our student services department.
+
+Best regards,
+The {{ university_name }} Team
+
+---
+This is an automated message. Please do not reply to this email.
